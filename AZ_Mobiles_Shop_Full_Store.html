@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AZ Mobiles Shop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f7f8;color:#17202a}
+header{background:#087f3f;color:#fff;padding:24px 16px;text-align:center}
+header h1{margin:0;font-size:30px}header p{margin:7px 0}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0001}
+nav button,.btn{border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold}
+nav button{background:#e8f5ed}.primary{background:#087f3f;color:#fff}.danger{background:#b42318;color:#fff}
+main{max-width:1100px;margin:auto;padding:16px}.welcome{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 8px #0001;margin-bottom:18px}
+.welcome h2{margin:0 0 7px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.stat,.card,.cart,.panel{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.pic{height:160px;border-radius:10px;overflow:hidden;background:#e9eef1}
+.pic img{width:100%;height:100%;object-fit:cover}.card h3{margin:10px 0 5px}.price{font-weight:bold;font-size:19px;margin:7px 0 12px}
+.add{width:100%;border:0;border-radius:10px;padding:11px;background:#087f3f;color:#fff;font-weight:bold;cursor:pointer}
+.cart{margin-top:22px}.cart-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eee}.qty button{border:0;border-radius:6px;padding:5px 9px;margin:2px;cursor:pointer}
+.total{font-size:21px;font-weight:bold;margin-top:14px}.checkout{width:100%;margin-top:12px;border:0;border-radius:10px;padding:13px;background:#128c7e;color:#fff;font-weight:bold;cursor:pointer}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}.modal-box{background:#fff;width:min(430px,100%);border-radius:16px;padding:20px}
+input,textarea{width:100%;padding:12px;border:1px solid #ccd4d8;border-radius:9px;margin:6px 0 10px;font-size:15px}
+.hidden{display:none!important}.order{padding:10px 0;border-bottom:1px solid #eee}footer{text-align:center;padding:25px;color:#667}
+</style>
+</head>
+<body>
+
+<header>
+<h1>📱 AZ MOBILES SHOP</h1>
+<p>Welcome! Har cheez bohat sasti milegi 😍</p>
+</header>
+
+<nav>
+<button onclick="show('all')">All</button><button onclick="show('mobiles')">📱 Mobiles</button>
+<button onclick="show('accessories')">🎧 Accessories</button><button onclick="show('chargers')">🔌 Chargers</button>
+<button onclick="show('covers')">🛡️ Covers</button><button onclick="show('power')">🔋 Power Banks</button>
+<button onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+<span style="flex:1"></span><button id="accountBtn" onclick="openAuth()">Login / Sign Up</button>
+</nav>
+
+<main>
+<section class="welcome">
+<h2 id="welcomeTitle">Welcome to AZ Mobiles Shop 👋</h2>
+<p>Yahan mobiles aur accessories <b>bohat sasti prices</b> mein milengi. Product select karein, cart mein add karein aur website se hi order place karein.</p>
+</section>
+
+<div class="stats">
+<div class="stat"><b>📱 Mobiles</b><div>4 Products</div></div><div class="stat"><b>🎧 Accessories</b><div>4 Products</div></div>
+<div class="stat"><b>🔌 Chargers</b><div>4 Products</div></div><div class="stat"><b>🛡️ Covers</b><div>4 Products</div></div><div class="stat"><b>🔋 Power Banks</b><div>4 Products</div></div>
+</div>
+
+<h2>🛍️ Products</h2><div id="products" class="grid"></div>
+
+<section class="cart" id="cart">
+<h2>🛒 Your Order</h2><div id="cartItems">Cart is empty</div>
+<div class="total">Total: Rs. <span id="total">0</span></div>
+<button class="checkout" onclick="checkout()">Place Order</button>
+</section>
+
+<section class="panel" id="myOrders" style="margin-top:20px">
+<h2>📦 My Orders</h2><div id="ordersList">Login karke apne orders dekhein.</div>
+</section>
+</main>
+
+<footer>AZ Mobiles Shop • Online Ordering</footer>
+
+<!-- Auth -->
+<div class="modal" id="authModal"><div class="modal-box">
+<h2 id="authTitle">Login</h2>
+<input id="authName" placeholder="Name" class="hidden">
+<input id="authEmail" type="email" placeholder="Email">
+<input id="authPass" type="password" placeholder="Password">
+<button class="btn primary" style="width:100%" onclick="submitAuth()">Continue</button>
+<p id="switchText">Account nahi hai? <button class="btn" onclick="toggleAuth()">Sign Up</button></p>
+<button class="btn" onclick="closeAuth()">Close</button>
+</div></div>
+
+<!-- Checkout -->
+<div class="modal" id="checkoutModal"><div class="modal-box">
+<h2>🧾 Confirm Order</h2>
+<input id="customerName" placeholder="Your Name">
+<input id="customerPhone" placeholder="Phone Number">
+<textarea id="customerAddress" rows="3" placeholder="Delivery Address"></textarea>
+<button class="btn primary" style="width:100%" onclick="placeOrder()">Confirm Order</button>
+<button class="btn" onclick="closeCheckout()">Cancel</button>
+</div></div>
+
+<script>
+const products=[
+["mobiles","https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80","Smartphone A","25000"],
+["mobiles","https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=700&q=80","Smartphone B","35000"],
+["mobiles","https://images.unsplash.com/photo-1592286927505-2fd0b8f5f5b7?auto=format&fit=crop&w=700&q=80","Smartphone C","45000"],
+["mobiles","https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=700&q=80","Smartphone D","60000"],
+["accessories","https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80","Wireless Earbuds","2500"],
+["accessories","https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=700&q=80","Bluetooth Headset","3000"],
+["accessories","https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?auto=format&fit=crop&w=700&q=80","Mobile Holder","1200"],
+["accessories","https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=700&q=80","Smart Watch","4500"],
+["chargers","https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=700&q=80","20W Fast Charger","1800"],
+["chargers","https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=700&q=80","33W Fast Charger","2500"],
+["chargers","https://images.unsplash.com/photo-1591290619762-c5881f5d7a5d?auto=format&fit=crop&w=700&q=80","Type-C Cable","800"],
+["chargers","https://images.unsplash.com/photo-1609592424937-8d4f4f6f7f5f?auto=format&fit=crop&w=700&q=80","3-in-1 Charging Cable","1000"],
+["covers","https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=700&q=80","Silicone Mobile Cover","700"],
+["covers","https://images.unsplash.com/photo-1541807084-5c52b6b3adef?auto=format&fit=crop&w=700&q=80","Clear Mobile Cover","500"],
+["covers","https://images.unsplash.com/photo-1556656793-08538906a9f8?auto=format&fit=crop&w=700&q=80","Premium Leather Cover","1500"],
+["covers","https://images.unsplash.com/photo-1586105251261-72a756497a11?auto=format&fit=crop&w=700&q=80","Shockproof Cover","1000"],
+["power","https://images.unsplash.com/photo-1609592424937-8d4f4f6f7f5f?auto=format&fit=crop&w=700&q=80","10000mAh Power Bank","2500"],
+["power","https://images.unsplash.com/photo-1609592424937-8d4f4f6f7f5f?auto=format&fit=crop&w=700&q=80","20000mAh Power Bank","4000"],
+["power","https://images.unsplash.com/photo-1609592424937-8d4f4f6f7f5f?auto=format&fit=crop&w=700&q=80","Fast Charge Power Bank","5000"],
+["power","https://images.unsplash.com/photo-1609592424937-8d4f4f6f7f5f?auto=format&fit=crop&w=700&q=80","Mini Power Bank","1800"]
+];
+let cart={};let authMode="login";let currentUser=JSON.parse(localStorage.getItem("azUser")||"null");
+
+function money(n){return Number(n).toLocaleString("en-PK")}
+function show(cat){let list=cat==="all"?products:products.filter(x=>x[0]===cat);document.getElementById("products").innerHTML=list.map(x=>`<div class="card"><div class="pic"><img src="${x[1]}" alt="${x[2]}"></div><h3>${x[2]}</h3><div class="price">Rs. ${money(x[3])}</div><button class="add" onclick="add(${products.indexOf(x)})">🛒 Add to Cart</button></div>`).join("")}
+function add(i){if(!cart[i])cart[i]={p:products[i],qty:0};cart[i].qty++;renderCart();openCart()}
+function change(i,n){if(!cart[i])return;cart[i].qty+=n;if(cart[i].qty<=0)delete cart[i];renderCart()}
+function renderCart(){let ids=Object.keys(cart),count=ids.reduce((s,i)=>s+cart[i].qty,0),total=ids.reduce((s,i)=>s+Number(cart[i].p[3])*cart[i].qty,0);document.getElementById("cartCount").textContent=count;document.getElementById("total").textContent=money(total);document.getElementById("cartItems").innerHTML=ids.length?ids.map(i=>{let c=cart[i];return `<div class="cart-row"><div><b>${c.p[2]}</b><br>Rs. ${money(c.p[3])} × ${c.qty}</div><div class="qty"><button onclick="change(${i},-1)">−</button><button onclick="change(${i},1)">+</button></div></div>`}).join(""):'<div style="color:#667;text-align:center;padding:10px">Cart is empty</div>'}
+function openCart(){document.getElementById("cart").scrollIntoView({behavior:"smooth"})}
+function openAuth(){document.getElementById("authModal").style.display="flex"}
+function closeAuth(){document.getElementById("authModal").style.display="none"}
+function toggleAuth(){authMode=authMode==="login"?"signup":"login";document.getElementById("authTitle").textContent=authMode==="login"?"Login":"Create Account";document.getElementById("authName").classList.toggle("hidden",authMode==="login");document.getElementById("switchText").innerHTML=authMode==="login"?`Account nahi hai? <button class="btn" onclick="toggleAuth()">Sign Up</button>`:`Already account hai? <button class="btn" onclick="toggleAuth()">Login</button>`}
+function submitAuth(){let name=document.getElementById("authName").value,email=document.getElementById("authEmail").value.trim(),pass=document.getElementById("authPass").value;if(!email||!pass||(authMode==="signup"&&!name)){alert("Please complete all fields.");return}let users=JSON.parse(localStorage.getItem("azUsers")||"[]");if(authMode==="signup"){if(users.some(u=>u.email===email)){alert("Email already registered.");return}users.push({name,email,pass});localStorage.setItem("azUsers",JSON.stringify(users));currentUser={name,email};localStorage.setItem("azUser",JSON.stringify(currentUser))}else{let u=users.find(u=>u.email===email&&u.pass===pass);if(!u){alert("Login details incorrect.");return}currentUser={name:u.name,email:u.email};localStorage.setItem("azUser",JSON.stringify(currentUser))}closeAuth();updateAccount();loadOrders()}
+function updateAccount(){let b=document.getElementById("accountBtn");if(currentUser){b.textContent="👤 "+currentUser.name+" / Logout";b.onclick=logout;document.getElementById("welcomeTitle").textContent="Welcome back, "+currentUser.name+" 👋"}}
+function logout(){currentUser=null;localStorage.removeItem("azUser");document.getElementById("accountBtn").textContent="Login / Sign Up";document.getElementById("accountBtn").onclick=openAuth;document.getElementById("welcomeTitle").textContent="Welcome to AZ Mobiles Shop 👋";loadOrders()}
+function checkout(){if(!Object.keys(cart).length){alert("Pehle product cart mein add karein.");return}if(!currentUser){alert("Order place karne ke liye pehle Login / Sign Up karein.");openAuth();return}document.getElementById("customerName").value=currentUser.name||"";document.getElementById("checkoutModal").style.display="flex"}
+function closeCheckout(){document.getElementById("checkoutModal").style.display="none"}
+function placeOrder(){let name=document.getElementById("customerName").value.trim(),phone=document.getElementById("customerPhone").value.trim(),address=document.getElementById("customerAddress").value.trim();if(!name||!phone||!address){alert("Name, phone aur address zaroor likhein.");return}let ids=Object.keys(cart),total=ids.reduce((s,i)=>s+Number(cart[i].p[3])*cart[i].qty,0),items=ids.map(i=>({name:cart[i].p[2],qty:cart[i].qty,price:Number(cart[i].p[3])}));let orders=JSON.parse(localStorage.getItem("azOrders")||"[]");let order={id:"AZ-"+Date.now(),user:currentUser.email,name,phone,address,items,total,date:new Date().toLocaleString()};orders.unshift(order);localStorage.setItem("azOrders",JSON.stringify(orders));cart={};renderCart();closeCheckout();loadOrders();alert("Order successfully place ho gaya!");}
+function loadOrders(){let el=document.getElementById("ordersList");if(!currentUser){el.textContent="Login karke apne orders dekhein.";return}let orders=JSON.parse(localStorage.getItem("azOrders")||"[]").filter(o=>o.user===currentUser.email);el.innerHTML=orders.length?orders.map(o=>`<div class="order"><b>${o.id}</b> — ${o.date}<br>${o.items.map(x=>x.name+" × "+x.qty).join(", ")}<br><b>Total: Rs. ${money(o.total)}</b><br>Status: <span>Pending</span></div>`).join(""):"Abhi koi order nahi."}
+show("all");renderCart();if(currentUser)updateAccount();loadOrders();
+</script>
+</body>
+</html>
